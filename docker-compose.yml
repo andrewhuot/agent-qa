@@ -1,0 +1,36 @@
+version: '3.9'
+
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.backend
+    container_name: agentqa-backend
+    environment:
+      NODE_ENV: production
+      PORT: 3001
+      HOST: 0.0.0.0
+      DB_PATH: /app/data/agentqa.db
+      SCREENSHOT_DIR: /app/data/screenshots
+      CORS_ORIGIN: http://localhost:5173
+      LLM_PROVIDER: mock
+    ports:
+      - '3001:3001'
+    volumes:
+      - agentqa_data:/app/data
+
+  frontend:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.frontend
+      args:
+        VITE_API_BASE_URL: http://localhost:3001/api
+        VITE_WS_URL: ws://localhost:3001/ws
+    container_name: agentqa-frontend
+    depends_on:
+      - backend
+    ports:
+      - '5173:5173'
+
+volumes:
+  agentqa_data:
